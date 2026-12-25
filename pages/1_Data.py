@@ -4,6 +4,7 @@ pages/1_Data.py - Week 11: look at the data, search it and sort it.
 
 import streamlit as st
 
+from app_model.country import Country
 from app_model.db import connect_database
 from app_model.records import count_records, get_all_records, get_columns, search_records
 from app_model.session import require_login
@@ -34,4 +35,12 @@ df = df.sort_values(sort_column, ascending=not largest_first)
 
 st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
 st.dataframe(df, hide_index=True)
+
+# one country in detail, using the Country class
+if not df.empty:
+    st.subheader("One country")
+    chosen = st.selectbox("Choose a country", sorted(df["country"].dropna().unique()))
+    row = df[df["country"] == chosen].iloc[0]
+    country = Country(row["country"], row["cases"], row["deaths"], row["population"])
+    st.write(country.summary())
 conn.close()
